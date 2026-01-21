@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Orden de Compra - FAPAZ S.A.S.</title>
+
+<style>
+body { font-family: Arial; background:#f2f2f2; padding:20px; }
+.container { max-width:1000px; margin:auto; background:#fff; padding:20px; border-radius:8px; }
+.header { display:flex; justify-content:space-between; border-bottom:3px solid #b30000; padding-bottom:10px; }
+.logo img { width:220px; }
+.empresa { font-weight:bold; }
+table { width:100%; border-collapse:collapse; margin-top:15px; }
+th,td { border:1px solid #999; padding:6px; text-align:center; }
+th { background:#333; color:white; }
+.btn { background:#b30000; color:white; padding:10px 20px; border:none; cursor:pointer; }
+.btn:hover { background:#800000; }
+.no-print {}
+.print-area { display:none; }
+.total-box { margin-top:20px; text-align:right; font-size:18px; }
+.valor-final { font-size:22px; font-weight:bold; color:#b30000; }
+
+@media print {
+  .no-print { display:none; }
+  .print-area { display:block; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- FORMULARIO -->
+<div class="no-print">
+
+<div class="header">
+  <div class="logo"><img src="logo_fapaz.png"></div>
+  <div class="empresa">
+    FAPAZ S.A.S.<br>
+    Mariano Castex 3488 Oficina B06<br>
+    Canning - Ezeiza, Buenos Aires<br>
+    Tel: +54 9 11 3624-8341<br>
+    ventas@fapaz.com.ar
+  </div>
+</div>
+
+<h2>Formulario Orden de Compra</h2>
+
+Fecha: <input type="date" id="fecha"><br><br>
+OC Nº: <input id="oc"><br><br>
+Solicitante: <input id="solicitante"><br><br>
+Teléfono: <input id="telefono"><br><br>
+
+<h3>Proveedor</h3>
+Razón Social: <input id="proveedor"><br><br>
+CUIT: <input id="cuit"><br><br>
+
+<h3>Detalle</h3>
+<table id="tabla">
+<tr>
+<th>Código</th><th>Descripción</th><th>Cantidad</th>
+<th>Precio</th><th>Moneda</th><th>Total</th>
+</tr>
+</table>
+
+<button class="btn" onclick="agregarFila()">➕ Agregar línea</button>
+
+<div class="total-box">
+IVA %: <input type="number" id="iva" value="21" style="width:60px;"> %<br><br>
+TOTAL NETO: $ <span id="neto">0</span><br>
+IVA: $ <span id="montoIva">0</span><br>
+<div class="valor-final">VALOR FINAL: $ <span id="final">0</span></div>
+</div>
+
+<br>
+<button class="btn" onclick="generarOC()">ACEPTAR</button>
+</div>
+
+<!-- IMPRESION -->
+<div class="print-area" id="printArea">
+<div class="header">
+  <div class="logo"><img src="logo_fapaz.png"></div>
+  <div class="empresa">
+    FAPAZ S.A.S.<br>
+    Mariano Castex 3488 Oficina B06<br>
+    Canning - Ezeiza, Buenos Aires<br>
+    Tel: +54 9 11 3624-8341<br>
+    ventas@fapaz.com.ar
+  </div>
+</div>
+
+<h2>ORDEN DE COMPRA</h2>
+Fecha: <span id="p_fecha"></span><br>
+OC Nº: <span id="p_oc"></span><br>
+Solicitante: <span id="p_solicitante"></span><br>
+=========================================<br>
+Proveedor: <span id="p_proveedor"></span><br>
+CUIT: <span id="p_cuit"></span><br><br>
+=========================================<br>
+
+<table id="printTabla"></table>
+
+<div class="total-box">
+TOTAL NETO: $ <span id="p_neto"></span><br>
+IVA: $ <span id="p_iva"></span><br>
+<div class="valor-final">VALOR FINAL: $ <span id="p_final"></span></div>
+</div>
+
+<br>
+<button class="btn" onclick="window.print()">IMPRIMIR</button>
+</div>
+
+</div>
+
+<script>
+function agregarFila(){
+let tabla = document.getElementById("tabla");
+let row = tabla.insertRow();
+row.innerHTML = `
+<td><input></td>
+<td><input></td>
+<td><input type="number" value="1" oninput="calcular()"></td>
+<td><input type="number" value="0" oninput="calcular()"></td>
+<td>
+<select>
+<option>ARS</option>
+<option>USD</option>
+</select>
+</td>
+<td class="lineTotal">0</td>`;
+}
+
+function calcular(){
+let filas = document.querySelectorAll("#tabla tr");
+let neto = 0;
+for(let i=1;i<filas.length;i++){
+let cant = filas[i].cells[2].children[0].value;
+let precio = filas[i].cells[3].children[0].value;
+let total = cant * precio;
+filas[i].cells[5].innerText = total.toFixed(2);
+neto += total;
+}
+let iva = document.getElementById("iva").value;
+let montoIva = neto * iva / 100;
+let final = neto + montoIva;
+
+netoSpan.innerText = neto.toFixed(2);
+montoIvaSpan.innerText = montoIva.toFixed(2);
+finalSpan.innerText = final.toFixed(2);
+}
+
+let netoSpan = document.getElementById("neto");
+let montoIvaSpan = document.getElementById("montoIva");
+let finalSpan = document.getElementById("final");
+
+agregarFila();
+
+function generarOC(){
+calcular();
+printTabla.innerHTML = tabla.innerHTML;
+
+p_fecha.innerText = fecha.value;
+p_oc.innerText = oc.value;
+p_solicitante.innerText = solicitante.value;
+p_proveedor.innerText = proveedor.value;
+p_cuit.innerText = cuit.value;
+
+p_neto.innerText = neto.innerText;
+p_iva.innerText = montoIva.innerText;
+p_final.innerText = final.innerText;
+
+document.querySelector(".no-print").style.display="none";
+document.querySelector(".print-area").style.display="block";
+}
+</script>
+
+</body>
+</html>
