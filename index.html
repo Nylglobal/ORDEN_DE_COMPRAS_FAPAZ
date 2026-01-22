@@ -156,23 +156,55 @@ let finalSpan = document.getElementById("final");
 agregarFila();
 
 function generarOC(){
-calcular();
-printTabla.innerHTML = tabla.innerHTML;
+  calcular();
 
-p_fecha.innerText = fecha.value;
-p_oc.innerText = oc.value;
-p_solicitante.innerText = solicitante.value;
-p_proveedor.innerText = proveedor.value;
-p_cuit.innerText = cuit.value;
+  let filas = document.querySelectorAll("#tabla tr");
+  let html = `
+  <tr>
+    <th>Código</th>
+    <th>Descripción</th>
+    <th>Cantidad</th>
+    <th>Precio</th>
+    <th>Moneda</th>
+    <th>Total</th>
+  </tr>`;
 
-p_neto.innerText = neto.innerText;
-p_iva.innerText = montoIva.innerText;
-p_final.innerText = final.innerText;
+  for(let i=1;i<filas.length;i++){
+    let codigo = filas[i].cells[0].children[0].value;
+    let desc = filas[i].cells[1].children[0].value;
+    let cant = filas[i].cells[2].children[0].value;
+    let precio = filas[i].cells[3].children[0].value;
+    let moneda = filas[i].cells[4].children[0].value;
+    let total = filas[i].cells[5].innerText;
 
-document.querySelector(".no-print").style.display="none";
-document.querySelector(".print-area").style.display="block";
+    html += `
+    <tr>
+      <td>${codigo}</td>
+      <td>${desc}</td>
+      <td>${cant}</td>
+      <td>${precio}</td>
+      <td>${moneda}</td>
+      <td>${total}</td>
+    </tr>`;
+  }
+
+  document.getElementById("printTabla").innerHTML = html;
+
+  p_fecha.innerText = fecha.value;
+  p_oc.innerText = oc.value;
+  p_solicitante.innerText = solicitante.value;
+  p_proveedor.innerText = proveedor.value;
+  p_cuit.innerText = cuit.value;
+
+  p_neto.innerText = neto.innerText;
+  p_iva.innerText = montoIva.innerText;
+  p_final.innerText = final.innerText;
+
+  document.querySelector(".no-print").style.display="none";
+  document.querySelector(".print-area").style.display="block";
 }
 </script>
 
 </body>
 </html>
+
